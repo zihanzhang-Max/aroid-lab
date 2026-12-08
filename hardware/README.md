@@ -10,3 +10,61 @@
 - 独立过热切断、风流联锁及支路/主路保护完成前，禁止加热。软件、保险丝和PTC自限温均不能替代独立过热保护。
 
 本文件不是施工图。最终接线、额定参数、气流和温升均须核验。
+
+## MVP-01 传感器基线
+
+USB供电，GPIO4 SDA、GPIO5 SCL；TCA9548A 3.3V，CH0箱内SHT30、CH1箱外SHT30、CH2 BH1750；独立四芯线束，统一电源及GND分配。MVP-01不包括DS18B20、MOSFET、PTC或其他执行器。
+
+## 工程图预览
+
+[完整索引与版本规则](DESIGN_INDEX.md) · [历史版本登记](archive/v0.3/README.md)
+
+### HW-01 · 系统总体架构
+
+状态：Candidate；关联：SW-01 / SC-01。
+
+![系统总体架构](architecture/HW-01_system_v0.5.svg)
+
+### HW-02 · 正压新风风道
+
+状态：Candidate；关联：VC-01 / ST-01。
+
+![正压新风风道](airflow/HW-02_airflow_v0.5.svg)
+
+### HW-03 · PTC防凝露与排水
+
+状态：Candidate；关联：ST-01 / TC-02。
+
+![PTC防凝露与排水](airflow/HW-03_condensation_v0.5.svg)
+
+### HW-04 · MVP-01传感器接线
+
+状态：Baseline（功能基线）；关联：MVP-01。
+
+![MVP-01传感器接线](wiring/HW-04_mvp01_sensors.svg)
+
+### HW-05 · 电源与驱动功能关系
+
+状态：Candidate；关联：SC-01。
+
+![电源与驱动功能关系](wiring/HW-05_power_v0.5.svg)
+
+### HW-06 · GPIO分配与边界
+
+状态：Candidate；关联：SW-01 / SC-01。
+
+![GPIO分配与边界](wiring/HW-06_gpio_v0.5.svg)
+
+### HW-07 · 电控盒功能布局
+
+状态：Candidate；关联：ST-01 / SC-01。
+
+![电控盒功能布局](enclosure/HW-07_control_box_v0.5.svg)
+
+### HW-08 · 传感器空间布局
+
+状态：Candidate；关联：ST-01 / HC-LC-01。
+
+![传感器空间布局](enclosure/HW-08_sensor_layout_v0.5.svg)
+
+独立安全保护未验证前禁止启用PTC；所有候选额定值、端子、GPIO和安装尺寸须复核。图纸均非施工图。
