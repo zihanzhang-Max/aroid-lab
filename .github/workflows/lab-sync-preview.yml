@@ -1,0 +1,32 @@
+name: Lab sync preview (read only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/plan_lab_sync.py'
+      - 'tests/test_lab_sync.py'
+      - 'integration/**'
+      - '.github/workflows/lab-sync-preview.yml'
+  workflow_dispatch:
+  issues:
+    types: [opened, closed, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -p test_lab_sync.py
+      - name: Read public issue metadata
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/plan_lab_sync.py --output sync-plan.json
+      - name: Store preview
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-sync-preview
+          path: sync-plan.json
+          retention-days: 7
