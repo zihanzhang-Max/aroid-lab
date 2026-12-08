@@ -1,0 +1,16 @@
+# Local credentials and generated files
+.env
+.env.*
+!.env.example
+secrets.h
+secrets.yaml
+wifi_credentials.h
+*.pem
+*.key
+*.bin
+*.elf
+*.map
+build/
+.pio/
+.vscode/
+.DS_Store
