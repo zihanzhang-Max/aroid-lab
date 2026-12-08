@@ -1,0 +1,16 @@
+{
+  "repository": "zihanzhang-Max/aroid-lab",
+  "phase": "MVP-02",
+  "issues": {
+    "1": "TC-01",
+    "2": "TC-02",
+    "3": "VC-01",
+    "4": "ST-01",
+    "5": "SC-01",
+    "6": "HC-LC-01",
+    "7": "SW-01",
+    "8": "RD-01",
+    "9": "RD-02",
+    "10": "RD-03"
+  }
+}
