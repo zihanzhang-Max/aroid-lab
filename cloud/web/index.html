@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aroid Lab | 环境监测</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5ef;--card:#fff;--ink:#20382e;--muted:#64766b;--line:#dce6dd;--accent:#347656}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:24px 18px 40px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}h1{font-size:28px;margin:0}h2{font-size:19px;margin:0 0 12px}p{margin:5px 0}.muted,small{color:var(--muted)}.section{margin-top:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.tile,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.value{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.unit{font-size:12px;color:var(--muted)}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button,select{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.notice{padding:10px 12px;border:1px solid #e6d7b9;background:#fff7e8;border-radius:9px;margin:12px 0;color:#765321}#chart{width:100%;height:260px;display:block}footer{margin-top:24px;color:var(--muted);font-size:12px}@media(max-width:480px){main{padding:16px 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.value{font-size:24px}.tile{padding:12px}}
+</style>
+</head>
+<body><main>
+<header><div><small>AROID LAB / MVP-CLOUD-01</small><h1>环境监测</h1><p class="muted" id="device">AL-001</p></div><div><strong id="fresh">等待数据</strong><p class="muted" id="updated">最近接收：—</p></div></header>
+<div class="notice" id="notice" hidden></div>
+<section class="section"><h2>箱内环境</h2><div class="grid" id="inside"></div></section>
+<section class="section"><h2>箱外环境与光照</h2><div class="grid" id="outside"></div></section>
+<p class="muted" id="coverage"></p>
+<section class="section panel"><h2>历史趋势</h2>
+<div class="toolbar"><label>时间 <select id="hours"><option value="1">1 小时</option><option value="24" selected>24 小时</option><option value="168">7 天</option></select></label>
+<label>指标 <select id="metric"></select></label><button id="refresh">刷新</button><button id="export" disabled>导出当前 CSV</button></div>
+<svg id="chart" viewBox="0 0 760 260" role="img" aria-label="环境历史趋势"></svg>
+<p class="muted" id="historyInfo">等待历史记录</p></section>
+<section class="section panel"><h2>设备状态</h2><p id="status">尚无设备状态</p><small>最近接收时间用于判断数据新鲜度，不等同于设备在线确认。</small></section>
+<footer>时间显示：北京时间（Asia/Shanghai）。历史曲线按服务器接收时间排列；VPD为空气VPD，PPFD与DLI由光照估算，不是量子传感器实测。本页面只读。</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fields=[["ti","箱内温度","°C",1],["hi","箱内湿度","%RH",1],["vpd","空气 VPD","kPa",3],["dew","露点温度","°C",1],["to","箱外温度","°C",1],["ho","箱外湿度","%RH",1],["lux","光照","lx",0],["ppfd","估算 PPFD","μmol/m²/s",1],["dli","累计估算 DLI","mol/m²",3]];
+const valid=x=>typeof x==="number"&&Number.isFinite(x);
+const fmt=(n,d)=>valid(n)?n.toFixed(d):"—";
+const date=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+const stamp=t=>valid(t)&&t>0?date.format(new Date(t*1000)):"—";
+const base="/api/devices/AL-001";
+let records=[],historyStart=0,historyEnd=0,historyBusy=false,latestBusy=false;
+let latestError="",historyError="",latestRow=null;
+const demo=r=>r&&r.id===1&&r.device_id==="AL-001"&&r.epoch===1704067201&&r.received_at===1796807619;
+function notices(){const a=[latestError,historyError];if(demo(latestRow)||records.some(demo))a.push("含已知联调模拟记录，不是真实植物环境。");$("notice").hidden=!a.some(Boolean);$("notice").textContent=a.filter(Boolean).join("；");}
+for(const [i,[key,label,unit,digits]] of fields.entries()){
+ const tile=document.createElement("div");tile.className="tile";
+ const name=document.createElement("div");name.className="muted";name.textContent=label;
+ const val=document.createElement("div");val.className="value";val.id="v-"+key;val.textContent="—";
+ const u=document.createElement("div");u.className="unit";u.textContent=unit;
+ tile.append(name,val,u);$(i<4?"inside":"outside").append(tile);
+ const opt=document.createElement("option");opt.value=key;opt.textContent=label;$("metric").append(opt);
+}
+async function get(url){const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
+async function latest(){
+ if(latestBusy)return;latestBusy=true;
+ try{
+ const [a,b]=await Promise.all([get(base+"/latest"),get(base+"/status")]);latestRow=a.telemetry;
+ const r=latestRow||{};
+ for(const [key,, ,d] of fields)$("v-"+key).textContent=fmt(r[key],d);
+ $("updated").textContent="最近接收："+stamp(r.received_at);
+ $("fresh").textContent=demo(r)?"模拟数据":!valid(r.received_at)?"尚无数据":a.server_epoch-r.received_at<=60&&a.server_epoch>=r.received_at?"数据近期更新":"数据已过期";
+ $("coverage").textContent="DLI有效采样："+fmt(valid(r.coverage)?r.coverage/3600:null,2)+" 小时 · Lux转换系数："+fmt(r.factor,1)+" · 设备采集时间："+stamp(r.epoch);
+ const s=b.last_report;
+ $("status").textContent=s?"最近状态上报："+stamp(s.received_at)+" · "+JSON.stringify(s.payload):"尚无真实设备状态上报";
+ latestError="";
+ }catch(e){latestError="实时读取失败，已显示数值可能过期";$("fresh").textContent="读取失败 / 旧数据";}
+ finally{latestBusy=false;notices();}
+}
+const ns="http://www.w3.org/2000/svg";
+function el(tag,attrs,text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;$("chart").append(e);return e;}
+function draw(){
+ const svg=$("chart");svg.replaceChildren();
+ const key=$("metric").value,field=fields.find(f=>f[0]===key);
+ const values=records.filter(r=>valid(r[key])&&valid(r.received_at));
+ if(!values.length){el("text",{x:380,y:130,"text-anchor":"middle",fill:"#64766b"},"暂无有效数据");return;}
+ let lo=Math.min(...values.map(r=>r[key])),hi=Math.max(...values.map(r=>r[key]));
+ if(lo===hi){const pad=Math.max(Math.abs(lo)*.05,.1);lo-=pad;hi+=pad;}
+ const x=t=>58+Math.max(0,Math.min(1,(t-historyStart)/Math.max(1,historyEnd-historyStart)))*682;
+ const y=v=>220-(v-lo)/(hi-lo)*195;
+ for(let i=0;i<=4;i++){const yy=25+i*195/4;el("line",{x1:58,x2:740,y1:yy,y2:yy,stroke:"#dce6dd"});el("text",{x:51,y:yy+4,"text-anchor":"end","font-size":11,fill:"#64766b"},fmt(hi-i*(hi-lo)/4,field[3]));}
+ el("text",{x:58,y:246,"font-size":11,fill:"#64766b"},stamp(historyStart));el("text",{x:740,y:246,"text-anchor":"end","font-size":11,fill:"#64766b"},stamp(historyEnd));
+ let path="",previous=null;
+ for(const r of records){if(!valid(r[key])||!valid(r.received_at)){previous=null;continue;}
+ const xx=x(r.received_at),yy=y(r[key]);path+=(previous&&r.received_at-previous.received_at<=60?" L":" M")+xx+" "+yy;previous=r;}
+ el("path",{d:path,fill:"none",stroke:"#347656","stroke-width":2});
+ if(values.length<=100)for(const r of values)el("circle",{cx:x(r.received_at),cy:y(r[key]),r:3,fill:"#347656"});
+}
+async function history(){
+ if(historyBusy)return;historyBusy=true;
+ const selected=$("hours").value;
+ try{const h=await get(base+"/history?hours="+selected+"&limit=10000");
+ if(selected!==$("hours").value)return;
+ records=h.records;historyStart=h.start;historyEnd=h.end;
+ $("historyInfo").textContent="返回 "+records.length+" 条记录 · "+(h.truncated?"达到上限，仅显示最近10000条":"当前查询未截断")+" · 按接收时间 · 超过60秒断点不连线";
+ $("export").disabled=!records.length;historyError="";draw();
+ }catch(e){historyError="历史数据读取失败";$("historyInfo").textContent="读取失败，旧结果已清除";records=[];$("export").disabled=true;draw();}
+ finally{historyBusy=false;notices();if(selected!==$("hours").value)history();}
+}
+$("metric").onchange=draw;
+$("hours").onchange=()=>{records=[];$("export").disabled=true;$("historyInfo").textContent="正在读取";draw();history();};
+$("refresh").onclick=()=>{latest();history();};
+$("export").onclick=()=>{
+ const keys=["id","device_id","epoch","received_at",...fields.map(f=>f[0]),"coverage","factor","diagnostic_sample"];
+ const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const lines=[keys.join(","),...records.map(r=>keys.map(k=>quote(k==="diagnostic_sample"?(demo(r)?"true":"false"):r[k])).join(","))];
+ const url=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="aroid-AL-001-history.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+latest();history();setInterval(latest,10000);setInterval(history,60000);
+</script></body></html>
