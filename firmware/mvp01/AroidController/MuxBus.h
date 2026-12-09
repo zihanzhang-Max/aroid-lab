@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-// TCA9548A: write a one-hot mask, verify readback, never select two channels.
+// PCA9548A: write a one-hot mask, verify readback, never select two channels.
 template<class Bus> class MuxBus {
   Bus &bus_;
   uint8_t address_;
