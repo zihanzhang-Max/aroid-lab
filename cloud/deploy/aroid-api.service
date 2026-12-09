@@ -1,0 +1,21 @@
+[Unit]
+Description=Aroid Lab read-only data API
+After=aroid-collector.service
+
+[Service]
+Type=simple
+User=aroid-lab
+Group=aroid-lab
+WorkingDirectory=/opt/aroid-lab
+ExecStart=/usr/bin/python3 -m uvicorn api:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/aroid-lab
+
+[Install]
+WantedBy=multi-user.target
