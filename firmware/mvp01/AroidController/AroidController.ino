@@ -198,9 +198,9 @@ bool ack(uint8_t address){ Wire.beginTransmission(address); return Wire.endTrans
 void scanBus(){
   Serial.println("MVP-01: GPIO4 SDA, GPIO5 SCL, 100 kHz");
   if(!busReady || !mux.clear()){
-    Serial.println("TCA9548A 0x70: not responding / bus fault"); return;
+    Serial.println("PCA9548A 0x70: not responding / bus fault"); return;
   }
-  Serial.println("TCA9548A 0x70: OK");
+  Serial.println("PCA9548A 0x70: OK");
   const uint8_t addresses[]={SHT_ADDR,SHT_ADDR,BH_ADDR};
   for(uint8_t ch=0;ch<3;ch++){
     bool found=mux.select(ch) && ack(addresses[ch]);
