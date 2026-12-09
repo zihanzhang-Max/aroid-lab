@@ -1,0 +1,23 @@
+[Unit]
+Description=Aroid Lab MQTT telemetry collector
+Wants=network-online.target
+After=network-online.target mosquitto.service
+
+[Service]
+Type=simple
+User=aroid-lab
+Group=aroid-lab
+WorkingDirectory=/opt/aroid-lab
+ExecStart=/usr/bin/python3 /opt/aroid-lab/collector.py
+LoadCredential=mqtt-password:/etc/aroid-lab/mqtt-password
+Restart=always
+RestartSec=5
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/aroid-lab
+
+[Install]
+WantedBy=multi-user.target
