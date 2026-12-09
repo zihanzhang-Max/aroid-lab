@@ -1,17 +1,17 @@
 # AroidController V0.2.0 — MVP-01 联调候选版
 
-状态：Draft；基于历史 V0.1.0，保留监测功能，适配 TCA9548A。不控制任何执行器；不接DS18B20、MOSFET、PTC、12V电源。关联 [Issue #17](https://github.com/zihanzhang-Max/aroid-lab/issues/17)。
+状态：Draft；基于历史 V0.1.0，保留监测功能，适配 PCA9548A。不控制任何执行器；不接DS18B20、MOSFET、PTC、12V电源。关联 [Issue #17](https://github.com/zihanzhang-Max/aroid-lab/issues/17)。
 
 ## 接线（先断电）
 
-| ESP32-C3 | TCA9548A 上游 |
+| ESP32-C3 | PCA9548A 上游 |
 |---|---|
 | 3V3 | VCC |
 | GND | GND |
 | GPIO4 | SDA |
 | GPIO5 | SCL |
 
-TCA9548A 地址预设 0x70（A0/A1/A2低，RESET保持高，按模块实际设计核对）。下游各传感器的 VCC/GND 从3.3V/GND统一分配，SDA/SCL各自接对应通道，不把通道信号并联。
+PCA9548A 地址预设 0x70（A0/A1/A2低，RESET保持高，按模块实际设计核对）。下游各传感器的 VCC/GND 从3.3V/GND统一分配，SDA/SCL各自接对应通道，不把通道信号并联。
 
 | 通道 | 器件 | I²C地址 | 信号 |
 |---|---|---|---|
@@ -33,15 +33,15 @@ BH1750 ADDR低电平（按模块实物）；I²C所有上拉至3.3V。接头顺�
 
 - GPIO4/5，100kHz，50ms总线超时；每次只选通一个通道，验证复用器控制寄存器，读取后关闭通道。SHT30 CRC校验，BH1750无效值不当作零。
 - 约2秒采样，网页约2秒刷新。每次采样包含短暂阻塞式传感器转换等待（约230ms，故障时可能更长）；暂非实时执行器固件。
-- Web显示复用器状态及通道故障；断线后下个采样周期重试。若下游物理故障把总线拉低，软件可能无法切换，须断电排查或按模块说明复位TCA。
+- Web显示复用器状态及通道故障；断线后下个采样周期重试。若下游物理故障把总线拉低，软件可能无法切换，须断电排查或按模块说明复位PCA。
 - 历史保持每5分钟一条、最多288点RAM，重启清空；CSV导出。时钟同步、空气VPD、露点、PPFD/DLI估算沿用V0.1.0。DLI不是PAR实测，需按光源校准；默认UTC+8。
 - 独立NVS命名空间 aroid02，避免旧地址版本的数据混入；原V0.1.0设置不自动迁移。目标配方仅显示，不控制植物环境。
-- 参考：TI TCA9548A产品资料 https://www.ti.com/product/TCA9548A ；Arduino ESP32 I²C API https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html 。
+- 参考：TI PCA9548A产品资料 https://www.ti.com/product/PCA9548A ；Arduino ESP32 I²C API https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html 。
 
 ## 今天的验收
 | Lab编号 | 方法 | 通过条件 |
 |---|---|---|
-| AC-01 | 仅接TCA，再逐路接入 | 0x70、CH0 0x44、CH1 0x44、CH2 0x23，预期ACK |
+| AC-01 | 仅接PCA，再逐路接入 | 0x70、CH0 0x44、CH1 0x44、CH2 0x23，预期ACK |
 | AC-02 | 两颗SHT30并排比较，然后仅改变一颗周围环境；遮挡光照探头 | 对应通道独立变化，数值合理，Web/串口一致；不要直接喷湿传感器 |
 | AC-03 | 断电后拔掉一条传感器线，再上电；断电恢复连接后复测 | 缺失通道显示无效，其他通道在总线未被拉低时正常；重启恢复；热点密码保持（NVS正常） |
 
