@@ -1,0 +1,18 @@
+Aroid Lab Controller V0.3.1 — MVP-01
+Verification snapshot: 2026-12-10
+
+CONFIRMED FROM ESP32-C3 USER-PROVIDED RUNTIME LOGS:
+- Firmware boots and continues sampling on ESP32-C3.
+- PCA9548A channels respond: CH0 SHT30 0x44 ACK; CH1 SHT30 0x44 ACK; CH2 BH1750 0x23 ACK.
+- Repeated sensor samples are present for inside/outside temperature and humidity, and illuminance.
+- Local AP password was changed in the sketch to the fixed private-prototype value; user confirmed the AP access issue is resolved.
+- No actuator outputs are enabled in this firmware.
+
+NOT YET CLAIMED AS VERIFIED:
+- Full device-side MQTT/TLS connection and sustained cloud telemetry in the current V0.3.1 run. Confirm from device logs before marking complete.
+- Long-duration stability, sensor calibration, enclosure performance, and production safety.
+
+PRIVATE FILES EXCLUDED FROM THIS PACKAGE/REPOSITORY:
+- secrets.h, Wi-Fi credentials, MQTT passwords, Root CA certificates, private keys.
+
+This is a monitoring-only development candidate, not a production or safety-certified controller.
