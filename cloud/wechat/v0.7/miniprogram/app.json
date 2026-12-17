@@ -1,0 +1,12 @@
+{
+  "pages": [
+    "pages/home/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "Aroid Lab",
+    "navigationBarBackgroundColor": "#143e36",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f2f6f3"
+  },
+  "sitemapLocation": "sitemap.json"
+}

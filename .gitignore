@@ -14,3 +14,14 @@ build/
 .pio/
 .vscode/
 .DS_Store
+
+# Private cloud configuration and historical telemetry
+project.private.config.json
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+AL001_migration/
+aroid_export_*/

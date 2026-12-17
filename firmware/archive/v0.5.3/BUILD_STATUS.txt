@@ -1,0 +1,6 @@
+V0.5.3 AL-001 · ESP32-C3
+PASS Arduino ESP32 3.3.10, PubSubClient 2.8, placeholder cloud build
+esp32:esp32:esp32c3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=default
+Flash 1193959/1310720 bytes. Globals 48500/327680 bytes.
+PASS Host test of fixed AP arguments on two calls. No legacy apPass read.
+NOT TESTED on physical device, hotspot association, real TLS, GPIO or loads.

@@ -1,0 +1,30 @@
+{
+  "device_id": "AL-001",
+  "batch_id": "boot-unique:123",
+  "samples": [
+    {
+      "sampled_at": 1797480000000,
+      "firmware": "V0.5.3-example",
+      "calibration": "unknown",
+      "ti": 24.2,
+      "hi": 76.8,
+      "to": 23.1,
+      "ho": 56.2,
+      "lux": 3500,
+      "vpd": 0.7,
+      "dew": 19.8,
+      "ppfd": 52.2,
+      "dli": 1.8,
+      "coverage": null,
+      "factor": 67,
+      "raw": null,
+      "outputs": {
+        "light": 0,
+        "fan": 0,
+        "ptc": 0,
+        "humidifier": 0
+      }
+    }
+  ],
+  "acks": []
+}

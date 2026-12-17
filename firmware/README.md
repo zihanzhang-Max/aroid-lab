@@ -1,5 +1,9 @@
 # 固件研发
 
+## 当前归档基线 V0.5.3（Archived）
+
+[完整脱敏源码与说明](archive/v0.5.3/README.md)。保留历史采集、校正、MQTT、本地监测和手动控制；仅调整 AP 密码为本地配置。历史编译结果不代表公开版重新编译或实物验收。腾讯云 V0.6.0 尚未整合，[HTTPS 适配器](../cloud/wechat/v0.7/firmware/CloudTransport.h) 不是完整固件。
+
 ## 历史固件 V0.1.0（Archived）
 
 原始监测固件已归档为公开脱敏副本：[AroidController V0.1.0](archive/v0.1.0/AroidController/README.md)。

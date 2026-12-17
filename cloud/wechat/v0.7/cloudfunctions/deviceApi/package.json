@@ -1,0 +1,8 @@
+{
+  "name": "deviceapi",
+  "version": "0.7.0",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "3.0.1"
+  }
+}
